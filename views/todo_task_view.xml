@@ -1,0 +1,148 @@
+<odoo>
+    <record id="todo_action_view" model="ir.actions.act_window">
+        <field name="name">todo_task action</field>
+        <field name="res_model">todo.task</field>
+        <field name="view_mode">tree,form</field>
+    </record>
+
+
+    <record id="todo_task_tree_view" model="ir.ui.view">
+        <field name="name">todo task tree</field>
+        <field name="model">todo.task</field>
+        <field name="arch" type="xml">
+            <tree class="header_custom" decoration-danger="(is_late)">
+                <field name="name"/>
+                <field name="due_date"/>
+                <field name="assign_to_id"/>
+                <field name="is_late" invisible="1"/>
+                <field name="state"/>
+            </tree>
+        </field>
+    </record>
+
+    <record id="todo_task_form_view" model="ir.ui.view">
+        <field name="name">todo task form</field>
+        <field name="model">todo.task</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <button name="action_new" type="object" string="New"/>
+                    <button name="action_in_progress" type="object" string="In Progress"/>
+                    <button name="action_completed" type="object" string="Completed"/>
+                </header>
+                <sheet>
+                    <group>
+                        <field name="name"/>
+                        <field name="description"/>
+                        <field name="due_date"/>
+                        <field name="assign_to_id"/>
+                        <field name="state"/>
+                        <field name="active"/>
+                        <field name="is_late"/>
+                    </group>
+                    <notebook>
+                        <page string="Time Sheet">
+                            <field name="line_ids">
+                                <tree editable="button">
+                                    <field name="timesheet"/>
+                                    <field name="timesheet_name"/>
+                                    <field name="estimated_time"/>
+                                    <field name="total_hours"/>
+                                </tree>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+                 <div class="oe_chatter">
+                   <field name="message_follower_ids" widget="mail_followers"/>
+                   <field name="activity_ids" widget="mail_activity"/>
+                   <field name="message_ids" widget="mail_thread"/>
+                </div>
+            </form>
+
+
+        </field>
+    </record>
+
+
+    <record id="todo_task_search_view" model="ir.ui.view">
+        <field name="name">todo_task search</field>
+        <field name="model">todo.task</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <field name="assign_to_id"/>
+                <filter name="states_new" string="New" domain="[('state','=','new')]"/>
+                <filter name="states_in_progress" string="In Progress" domain="[('state','=','in progress')]"/>
+                <filter name="states_completed" string="Completed" domain="[('state','=','completed')]"/>
+                <group expand="0" string="Group By">
+                 <filter name="assign_to_id" string="Assign To" context="{'group_by':'assign_to_id'}"/>
+                 <filter name="state" string="State" context="{'group_by':'state'}"/>
+                 <filter name="due_date" string="Due Date" context="{'group_by':'due_date'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+
+<record id="close_server_action" model="ir.actions.server">
+    <field name="name">Close</field>
+    <field name="model_id" ref="model_todo_task"/>
+    <field name="binding_model_id" ref="model_todo_task"/>
+    <field name="state">code</field>
+    <field name="code">
+        action=records.action_close()
+    </field>
+</record>
+
+
+<record id="chack_due_date_automated_action" model="ir.cron">
+    <field name="name">todo_task: check_due_date</field>
+    <field name="model_id" ref="model_todo_task"/>
+    <field name="state">code</field>
+    <field name="code">env['todo.task'].check_due_date()</field>
+    <field name="interval_number">1</field>
+    <field name="interval_type">days</field>
+    <field name="numbercall">-1</field>
+    <field name="active">True</field>
+</record>
+
+<record id="todo_report_action" model="ir.actions.report">
+    <field name="name">Task Report</field>
+    <field name="model">todo.task</field>
+    <field name="report_type">qweb-pdf</field>
+    <field name="binding_model_id" ref="model_todo_task"/>
+    <field name="binding_type">report</field>
+    <field name="report_name">todo_app.todo_report_template</field>
+</record>
+
+<template id="todo_report_template">
+    <t t-name="todo_app.todo_report_template">
+        <t t-call="web.external_layout">
+        <h2>Task Report</h2>
+        <t t-foreach="docs" t-as="rec">
+            <div style="margin-bottom:15px; border-bottom:1px solid #ccc; padding:5px;">
+                <p><strong>Task Name:</strong><span t-field="rec.name"/></p>
+                <p><strong>Assign To:</strong><span t-field="rec.assign_to_id"/></p>
+                <p><strong>Description:</strong><span t-field="rec.description"/></p>
+                <p><strong>Due Date:</strong><span t-field="rec.due_date"/></p>
+                <p><strong>Status:</strong><span t-field="rec.state"/></p>
+                <p><strong>Is Late:</strong><span t-field="rec.is_late"/></p>
+
+        </div>
+        </t>
+        </t>
+    </t>
+
+
+</template>
+
+
+
+
+
+
+
+
+
+</odoo>
